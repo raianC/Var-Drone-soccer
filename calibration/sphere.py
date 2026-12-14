@@ -7,6 +7,8 @@ PATH = os.getcwd()
 IMAGE = PATH + "calibration/images/1_Capture_ecran_2026-09-21_093005.jpg"
 
 print(PATH)
+import goalsearch
+
 
 
 # --- Paramètres de calibration (exemple fictif, à remplacer par vos valeurs réelles) ---
@@ -62,8 +64,21 @@ map_y = np.clip(map_y, 0, h - 1)
 # --- Générer la projection equirectangulaire ---
 sphere_img = cv2.remap(fisheye_img, map_x, map_y, interpolation=cv2.INTER_LINEAR)
 
+
+blue_mask,red_mask = goalsearch.goal_masks(sphere_img)
+debug = sphere_img.copy()
+for name, m, col in (("blue", blue_mask, (255, 0, 0)), ("red", red_mask, (0,0,255))):
+    g = goalsearch.find_goal(m)
+    print(name,g)
+    if g:
+        cv2.circle(debug,g[:2],g[2], col, 3)
+
+
+
 # --- Affichage ---
 cv2.imshow("Projection sphérique", sphere_img)
 
+cv2.imshow("blue mask", blue_mask)
+cv2.imshow("red mask", red_mask)
 cv2.waitKey(0)
 cv2.destroyAllWindows()
